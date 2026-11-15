@@ -26,9 +26,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from corpus import read_corpus, same_value, value_of  # noqa: E402
 
 import tessaridb  # noqa: E402
-from tessaridb import BuilderError, compare, create, delete, select, update  # noqa: E402
+from tessaridb import (  # noqa: E402
+    BuilderError,
+    compare,
+    create,
+    define_table,
+    delete,
+    select,
+    update,
+)
 
-CASES_WHEN_WRITTEN = 30
+CASES_WHEN_WRITTEN = 43
 
 OPERATORS = {"eq": "=", "ne": "!=", "lt": "<", "le": "<=", "gt": ">", "ge": ">="}
 
@@ -86,6 +94,16 @@ def build(node: dict):
     if "delete_record" in node:
         it = node["delete_record"]
         return delete(it["table"], value_of(it["id"]))
+    if "define_table" in node:
+        it = node["define_table"]
+        defined = define_table(it["table"])
+        for name, kind in it.get("columns", {}).items():
+            defined.column(name, kind)
+        if "store" in it:
+            defined.store(it["store"])
+        if "partitions" in it:
+            defined.partitions(it["partitions"]["count"], it["partitions"]["by"])
+        return defined
     raise AssertionError(f"the corpus carries a statement this translator does not know: {node}")
 
 
@@ -137,7 +155,15 @@ class QueryCorpus(unittest.TestCase):
         reasons = {c["refused"]["reason"] for c in self.corpus["cases"] if "refused" in c}
         self.assertEqual(
             reasons,
-            {"not-a-name", "incomplete", "not-a-span", "not-an-answerer"},
+            {
+                "not-a-name",
+                "incomplete",
+                "not-a-span",
+                "not-an-answerer",
+                "not-a-store-kind",
+                "partitions-without-store",
+                "not-a-partition-count",
+            },
         )
 
 

@@ -53,7 +53,7 @@ from .query import BuilderError, Filter, Operator, Rendered, compare
 from .script import *  # noqa: F401,F403 — the script outcome model is the public surface
 from .script import __all__ as _script_names
 from .tls import tls_context
-from .statement import Create, Delete, Select, Update, create, delete, select, update
+from .statement import define_table, Create, Delete, Select, Update, create, delete, select, update
 from .outcome import *  # noqa: F401,F403 — the outcome model is the public surface
 from .outcome import __all__ as _outcome_names
 from .value import *  # noqa: F401,F403 — the value model is the public surface
@@ -120,6 +120,7 @@ __all__ = [
     "Rendered",
     "select",
     "create",
+    "define_table",
     "update",
     "delete",
     "Select",

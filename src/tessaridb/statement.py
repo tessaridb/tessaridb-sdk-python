@@ -211,6 +211,65 @@ class Delete:
         )
 
 
+class DefineTable:
+    """`DEFINE TABLE <name> (<columns>) [STORE ROW|COLUMN] [PARTITIONS n BY field]`
+    (contract §4.11).
+
+    The one definition the builder carries. Definitions name things and hold no
+    values, so nothing binds — the partition count is the statement's shape,
+    like ``START`` and ``LIMIT``, and arrives as an integer.
+    """
+
+    def __init__(self, table: str) -> None:
+        self._table = check_name("a table", table)
+        self._columns: dict[str, str] = {}
+        self._store: str | None = None
+        self._partitions: tuple[int, str] | None = None
+
+    def column(self, name: str, kind: str) -> DefineTable:
+        """One declared column: the field's name and its type word. Columns
+        render in the contract's byte order (§4.8), so call order is not the
+        rendered order."""
+        self._columns[check_name("a field", name)] = kind
+        return self
+
+    def store(self, kind: str) -> DefineTable:
+        """``STORE ROW`` or ``STORE COLUMN``, from a caller's word — checked,
+        because a string that arrived from outside is exactly what must not
+        reach the script unexamined."""
+        if kind not in ("row", "column"):
+            raise BuilderError("not-a-store-kind", "a store kind", kind)
+        self._store = kind
+        return self
+
+    def partitions(self, count: int, by: str) -> DefineTable:
+        """``PARTITIONS <count> BY <field>`` — refused here when the count is
+        not a whole number of at least one, and at render beside any store
+        other than ``column``."""
+        if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+            raise BuilderError("not-a-partition-count", "a partition count", str(count))
+        self._partitions = (count, check_name("a field", by))
+        return self
+
+    def render(self) -> Rendered:
+        columns = ", ".join(f"{name} {self._columns[name]}" for name in sorted(self._columns))
+        script = f"DEFINE TABLE {self._table} ({columns})"
+        if self._store is not None:
+            script += f" STORE {self._store.upper()}"
+        if self._partitions is not None:
+            if self._store != "column":
+                raise BuilderError("partitions-without-store")
+            count, by = self._partitions
+            script += f" PARTITIONS {count} BY {by}"
+        # A definition binds nothing: every position names a thing.
+        return Rendered(script + ";", {})
+
+
+def define_table(table: str) -> DefineTable:
+    """A table definition: its columns, and the storage layout clause."""
+    return DefineTable(table)
+
+
 def select(table: str) -> Select:
     return Select(table)
 
