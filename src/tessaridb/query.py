@@ -65,6 +65,12 @@ class BuilderError(TessariError):
             super().__init__(f"{name} is not a claim count — claim from 1 to 500 records at a time")
         elif reason == "not-an-answerer":
             super().__init__(f"{name!r} is not an answerer — write ANY or LEADER")
+        elif reason == "not-a-store-kind":
+            super().__init__(f"{name!r} is not a store kind — write row or column")
+        elif reason == "not-a-partition-count":
+            super().__init__(f"{name} is not a partition count — write a whole number from 1 up")
+        elif reason == "partitions-without-store":
+            super().__init__("partitions ride only a column store — write store column beside them")
         else:
             super().__init__(f"{name!r} is not a name, and {what} must be one")
         self.reason = reason
