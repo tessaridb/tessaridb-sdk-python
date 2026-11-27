@@ -16,6 +16,7 @@ import struct
 from pathlib import Path
 
 from tessaridb.value import (
+    FoldState,
     Array,
     Bool,
     Bytes,
@@ -128,6 +129,8 @@ def value_of(node: dict):
         return Geometry(shape_of(body))
     if tag == "regex":
         return Regex(body)
+    if tag == "fold_state":
+        return FoldState(body["fold"], value_of(body["state"]))
     raise AssertionError(f"the corpus used a value tag this reader does not know: {tag}")
 
 

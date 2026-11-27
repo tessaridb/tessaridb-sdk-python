@@ -33,6 +33,7 @@ from ._tags import (
     TAG_OBJECT,
     TAG_RANGE,
     TAG_RECORD,
+    TAG_FOLD_STATE,
     TAG_REGEX,
     TAG_SET,
     TAG_STRING,
@@ -41,6 +42,7 @@ from ._tags import (
     UUID_WIDTH,
 )
 from .value import (
+    FoldState,
     Array,
     Bool,
     Bound,
@@ -161,6 +163,10 @@ def _value(w: Writer, value: Value) -> None:
         case Regex(pattern):
             w.u8(TAG_REGEX)
             w.text(pattern)
+        case FoldState(fold, state):
+            w.u8(TAG_FOLD_STATE)
+            w.text(fold)
+            _value(w, state)
         case _:
             raise ProtocolError(f"not a value this client can write: {type(value).__name__}")
 

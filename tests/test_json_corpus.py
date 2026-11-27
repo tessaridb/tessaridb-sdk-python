@@ -27,7 +27,8 @@ from corpus import read_corpus, same_value, value_of  # noqa: E402
 
 from tessaridb import NONE, NULL, Float, Object  # noqa: E402
 from tessaridb._json import read_value  # noqa: E402
-from tessaridb.kind import (  # noqa: E402
+from tessaridb.kind import (
+    FoldStateKind,  # noqa: E402
     ArrayKind,
     BoolKind,
     BytesKind,
@@ -96,6 +97,8 @@ def kind_of(node: dict) -> Kind:
             if bound != "unbounded":
                 return RangeKind(kind_of(inner))
         return RangeKind(NullKind())
+    if tag == "fold_state":
+        return FoldStateKind()
     raise AssertionError(f"the corpus carries a value this translator does not know: {tag}")
 
 
@@ -133,7 +136,10 @@ class JsonCorpus(unittest.TestCase):
         )
 
     def test_every_spelling_reads_back_at_its_declared_kind(self) -> None:
-        unrecoverable = {"float-negative-zero"}
+        # A state's `none` spells as JSON null — the one position where none
+        # is not omitted — and reads back as null, exactly as -0.0 reads back
+        # as 0.0: the JSON alone cannot carry the difference.
+        unrecoverable = {"float-negative-zero", "fold-state-of-none-is-null"}
         for case in self.corpus["cases"]:
             if case.get("omitted") or case["name"] in unrecoverable:
                 continue

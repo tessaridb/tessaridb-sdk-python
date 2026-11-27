@@ -61,6 +61,7 @@ __all__ = [
     "MultiPolygon",
     "Collection",
     "Geometry",
+    "FoldState",
     "Regex",
 ]
 
@@ -330,3 +331,16 @@ class Regex(Value):
     """
 
     pattern: str
+
+
+@dataclass(frozen=True, slots=True)
+class FoldState(Value):
+    """A fold's state: the accumulator a grouping read can store and merge.
+
+    The fold's name travels with the state so a merge offered another fold's
+    state can refuse rather than mis-add — the name is part of the value,
+    not metadata about it.
+    """
+
+    fold: str
+    state: Value
