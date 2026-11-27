@@ -19,6 +19,7 @@ TAG_RANGE = 0x0E
 TAG_SET = 0x0F
 TAG_GEOMETRY = 0x10
 TAG_REGEX = 0x11
+TAG_FOLD_STATE = 0x12
 
 # Three numeric encodings, two conventions: the integer goes through the
 # inverting i64, while the float bits and the decimal mantissa are written plain.

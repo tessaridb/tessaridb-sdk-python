@@ -32,6 +32,7 @@ __all__ = [
     "UuidKind",
     "TableKind",
     "RecordKind",
+    "FoldStateKind",
     "RegexKind",
     "GeometryKind",
     "ArrayKind",
@@ -124,6 +125,15 @@ class RegexKind(Kind):
     """The pattern's source. The server does not execute it, and a client must
     not compile it with its own engine and present the result as this store's
     semantics."""
+
+
+@dataclass(frozen=True)
+class FoldStateKind(Kind):
+    """A fold's state: the fold's name and what the accumulator holds.
+
+    JSON carries it as ``{"$fold_state": name, "state": …}`` — the one shape
+    in the answer that names itself, because JSON has no literal for it.
+    """
 
 
 @dataclass(frozen=True)

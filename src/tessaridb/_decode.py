@@ -38,6 +38,7 @@ from ._tags import (
     TAG_OBJECT,
     TAG_RANGE,
     TAG_RECORD,
+    TAG_FOLD_STATE,
     TAG_REGEX,
     TAG_SET,
     TAG_STRING,
@@ -46,6 +47,7 @@ from ._tags import (
     UUID_WIDTH,
 )
 from .value import (
+    FoldState,
     NONE,
     NULL,
     Array,
@@ -147,6 +149,8 @@ def _value(r: Reader) -> Value:
         return Geometry(_shape(r))
     if tag == TAG_REGEX:
         return Regex(r.text("a regex"))
+    if tag == TAG_FOLD_STATE:
+        return FoldState(r.text("a fold's name"), _value(r))
     raise ProtocolError(f"unknown value tag {tag:#04x}")
 
 

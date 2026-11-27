@@ -40,6 +40,7 @@ from .kind import (
     ObjectKind,
     RangeKind,
     RecordKind,
+    FoldStateKind,
     RegexKind,
     SetKind,
     TableKind,
@@ -57,6 +58,7 @@ from .value import (
     Duration,
     Excluded,
     Float,
+    FoldState,
     Geometry,
     Included,
     Integer,
@@ -115,6 +117,9 @@ def read_value(node: object, kind: Kind) -> Value | str:
         return _typed(node, str, "a table or record name")
     if isinstance(kind, RegexKind):
         return Regex(_typed(node, str, "a regex"))
+    if isinstance(kind, FoldStateKind):
+        held = _typed(node, dict, "a fold's state")
+        return FoldState(held["$fold_state"], _untyped(held["state"]))
     if isinstance(kind, GeometryKind):
         return Geometry(read_shape(_typed(node, dict, "a geometry")))
     if isinstance(kind, ArrayKind):
@@ -127,6 +132,28 @@ def read_value(node: object, kind: Kind) -> Value | str:
         body = _typed(node, dict, "a range")
         return Range(_bound(body.get("start"), kind.of), _bound(body.get("end"), kind.of))
     raise Malformed(f"no reader for the declared kind {kind!r}")
+
+
+def _untyped(node):
+    """A value read from JSON with no declared kind — the inside of a fold's
+    state is the one place this happens. JSON blurs integer with float and
+    none with null, so the reading is structural; the fold's name is exact,
+    and a client that only displays the state loses nothing."""
+    if node is None:
+        return NULL
+    if isinstance(node, bool):
+        return Bool(node)
+    if isinstance(node, int):
+        return Integer(node)
+    if isinstance(node, float):
+        return Float(node)
+    if isinstance(node, str):
+        return Text(node)
+    if isinstance(node, list):
+        return Array(tuple(_untyped(item) for item in node))
+    if isinstance(node, dict):
+        return Object({name: _untyped(item) for name, item in node.items()})
+    raise Malformed(f"not a JSON value: {type(node).__name__}")
 
 
 def _typed(node: object, want: type, what: str):
