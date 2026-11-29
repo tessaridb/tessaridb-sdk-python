@@ -56,6 +56,7 @@ A class this build does not know reads as `unknown`, which is not retriable.
 | HTTP surface — objects, files, backup, health      | **done**, exercised against a running node    |
 | JSON values and outcomes — §5.6, §5.7              | **done**, 59/59 values, 20/20 outcomes        |
 | session token — §5.8                               | **done**, open once, `Bearer` thereafter      |
+| app surface (ADR-0149) — auth, records builder, spaces, buckets, graphs, series, operations | **done**, exercised against a running node |
 | `/watch`, `/metrics`, `POST /password`             | not yet                                       |
 
 ```python
