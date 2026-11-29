@@ -25,6 +25,11 @@ sense and travels in the clear exactly as the password did.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .app import App
+
 import base64
 import http.client
 import json
@@ -176,6 +181,18 @@ class HTTPClient:
         where = "/backup" if since is None else f"/backup?from={int(since)}"
         return self._send("GET", where).body
 
+    def app(self, namespace: str, database: str) -> "App":
+        """The app surface (ADR-0149), bound to one database.
+
+        Sign-in with a password, an API key, or a declared door, and the whole
+        `/v1` route family as methods — records with a query builder, spaces
+        with their structure operations, buckets with signed URLs, graphs,
+        series, declared operations and the database's self-description.
+        """
+        from .app import App
+
+        return App(self, namespace, database)
+
     def health(self) -> Health:
         return self._condition("/health")
 
@@ -266,13 +283,24 @@ class HTTPClient:
         return "Basic " + base64.b64encode(raw).decode("ascii")
 
     def _request(
-        self, method: str, where: str, body: bytes | None, media: str | None, authorization: str | None
+        self,
+        method: str,
+        where: str,
+        body: bytes | None,
+        media: str | None,
+        authorization: str | None,
+        apikey: str | None = None,
     ) -> _Answer:
         headers = {}
         if media is not None:
             headers["Content-Type"] = media
         if authorization is not None:
             headers["Authorization"] = authorization
+        if apikey is not None:
+            # The app surface's second credential (ADR-0149 §4), composed with
+            # the authorization rather than replacing it: the key gates the
+            # component, the token names the person.
+            headers["apikey"] = apikey
         host, _, port = self.address.rpartition(":")
         connection = (
             http.client.HTTPConnection(host, int(port))
